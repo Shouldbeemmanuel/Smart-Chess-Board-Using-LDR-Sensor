@@ -3,50 +3,21 @@
 A chessboard that detects pieces with light sensors. A piece placed over an LDR blocks
 the light, so the reading for that square drops. The current stage is a **one-sensor test**.
 
-## Hardware
+## Folders
 
-- Raspberry Pi Pico (RP2040)
-- LDR (light-dependent resistor)
-- 10 kΩ resistor
-- Breadboard and jumper wires
-- ESP-01S, added later to send readings over Wi-Fi
+- `hardware/`: parts list, circuit for each stage, and ESP-01S programming wiring.
+- `software/`: Pico, ESP-01S and computer code, and how to use it.
+  - `ldr_test/`: stage 1, Pico and LDR only.
+  - `wifi_bridge/`: stage 2, readings sent over Wi-Fi to a computer.
 
-## Stage 1: Pico and LDR
+## Stages
 
-The LDR and the 10 kΩ resistor form a voltage divider. More light gives a higher reading.
-
-```
-3V3 (pin 36) ── LDR ──┬── GP27 (pin 32)
-                      │
-                    10 kΩ
-                      │
-GND (pin 38) ─────────┘
-```
-
-The percentage is calculated as:
-
-```python
-light_percent = round(light/65525*100,1)
-```
-
-## Stage 2: sending readings over Wi-Fi
-
-The Pico reads the LDR and passes each value to the ESP-01S over serial. The ESP-01S
-broadcasts it on the local network, where a computer logs it to a CSV file.
-In this stage the LDR is read on **GP26**.
+1. **Pico and LDR:** the Pico reads the LDR and prints the light level as a percentage.
+2. **Wi-Fi:** the ESP-01S is added, so readings are sent over Wi-Fi to a computer.
 
 ```
 LDR -> Pico -> ESP-01S -> Wi-Fi -> computer
 ```
-
-| From | To |
-|---|---|
-| Pico 3V3 (pin 36) | ESP 3V3, ESP EN, one LDR leg |
-| Pico GND | ESP GND, one leg of the 10 kΩ resistor |
-| Pico GP0 (pin 1) | ESP RX |
-| Pico GP26 (pin 31) | other LDR leg, other resistor leg |
-
-ESP TX and IO0 are left unconnected.
 
 ## Test results
 
