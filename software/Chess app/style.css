@@ -1,0 +1,193 @@
+:root {
+  --eval-width: 28px;
+  --gap: 0.75rem;
+  --board-size: min(calc(100vw - var(--eval-width) - var(--gap) - 2rem), 75vh, 640px);
+  --square: calc(var(--board-size) / 8);
+  --light: #f0d9b5;
+  --dark: #b58863;
+  --selected: #1d5fd1;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #262421;
+  color: #eee;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+h1 { margin: 0; font-size: 1.5rem; }
+p { margin: 0; }
+#turn { font-weight: 600; }
+
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+}
+.play { display: flex; gap: var(--gap); }
+
+/* White fills from the bottom, matching White's side of the board. */
+#eval {
+  position: relative;
+  width: var(--eval-width);
+  height: var(--board-size);
+  background: #111;
+  outline: 1px solid #777;
+}
+#eval-white {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 50%;
+  background: #fff;
+  transition: height 0.3s ease;
+}
+#eval-score {
+  position: absolute;
+  bottom: 4px;
+  width: 100%;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #111;
+}
+#eval.black-ahead #eval-score { top: 4px; bottom: auto; color: #fff; }
+
+#history {
+  display: flex;
+  flex-direction: column;
+  width: 15rem;
+  height: var(--board-size);
+  background: #312e2b;
+}
+h2 { margin: 0; padding: 0.5rem; font-size: 1rem; text-align: center; }
+#history-scroll { flex: 1; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.25rem 0.5rem; text-align: left; }
+thead th { position: sticky; top: 0; background: #3d3a36; }
+tbody th { font-weight: 400; color: #aaa; }
+tbody tr:nth-child(even) { background: #393633; }
+
+td button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  padding: 0 0.3rem;
+  margin-left: -0.3rem;
+  cursor: pointer;
+}
+td button:hover { background: #55514b; }
+td button[aria-current] { background: var(--selected); color: #fff; }
+
+#nav { display: flex; gap: 0.5rem; padding: 0.5rem; }
+#nav button { flex: 1; font: inherit; font-weight: 700; padding: 0.3rem; cursor: pointer; }
+#nav button:disabled { cursor: default; }
+
+/* Too narrow for three columns: the history goes under the board. */
+@media (max-width: 60rem) {
+  #history {
+    width: calc(var(--board-size) + var(--eval-width) + var(--gap));
+    height: 14rem;
+  }
+}
+
+/* The board never moves; only the pieces layered on top of it do. */
+#board {
+  position: relative;
+  width: var(--board-size);
+  height: var(--board-size);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#squares {
+  display: grid;
+  grid-template: repeat(8, var(--square)) / repeat(8, var(--square));
+}
+
+.square {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: var(--light);
+  color: #222;
+  cursor: default;
+}
+.square.dark { background: var(--dark); }
+.square.movable { cursor: grab; }
+.square.selected { box-shadow: inset 0 0 0 4px var(--selected); }
+.square:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+
+/* File letters and rank numbers */
+.square[data-file]::after,
+.square[data-rank]::before {
+  position: absolute;
+  font-size: calc(var(--square) * 0.16);
+  font-weight: 600;
+}
+.square[data-file]::after { content: attr(data-file); right: 3px; bottom: 1px; }
+.square[data-rank]::before { content: attr(data-rank); left: 3px; top: 1px; }
+
+#pieces {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--square);
+  height: var(--square);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Apple Symbols", "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+  font-size: calc(var(--square) * 0.85);
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.piece[hidden] { display: none; }
+.piece.white { color: #fff; -webkit-text-stroke: 1.5px #222; }
+.piece.black { color: #111; }
+.piece.dragging { transition: none; z-index: 1; }
+
+#actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+#actions button { font: inherit; padding: 0.4rem 1rem; cursor: pointer; }
+#actions button:disabled { cursor: progress; }
+#analyse[aria-pressed="true"] { background: var(--selected); color: #fff; border-color: var(--selected); }
+
+#analysis, #report {
+  box-sizing: border-box;
+  width: min(100%, 40rem);
+  padding: 0.75rem;
+  background: #312e2b;
+  text-align: center;
+}
+#analysis[hidden], #report[hidden] { display: none; }
+#report table { margin-top: 0.5rem; }
+
+/* Move grades: a mark after the move, coloured as well as shaped. */
+td button[data-grade]::after { content: " " attr(data-mark); font-weight: 700; }
+[data-grade="brilliant"]::after { color: #35d0c0; }
+[data-grade="best"]::after, [data-grade="good"]::after { color: #8fc460; }
+[data-grade="inaccuracy"]::after { color: #f0c34a; }
+[data-grade="mistake"]::after { color: #f0913f; }
+[data-grade="blunder"]::after { color: #ff6b5e; }
+
+@media (prefers-reduced-motion: reduce) {
+  .piece, #eval-white { transition: none; }
+}

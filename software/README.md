@@ -6,6 +6,7 @@
 | `wifi_bridge/` | `pico_code.py` | Pico (CircuitPython) | Reads the LDR and sends the raw value and percentage to the ESP-01S |
 | `wifi_bridge/` | `esp_main.py` | ESP-01S (MicroPython) | Joins Wi-Fi and broadcasts each reading on the network |
 | `wifi_bridge/` | `ldr_receiver.py` | Computer (Python 3) | Receives the readings and saves them to `ldr_log.csv` |
+| `Chess app/` | `index.html` | Web browser | A 2D chessboard that allows only legal moves, with move history, engine analysis and game review (needs internet). Not yet connected to the sensor |
 
 ## Using it
 

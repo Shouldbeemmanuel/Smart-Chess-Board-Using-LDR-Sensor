@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess app</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Chess app</h1>
+    <p id="turn" role="status"></p>
+    <div class="game">
+    <div class="play">
+    <div id="eval" role="meter" aria-label="Material evaluation" aria-valuemin="0" aria-valuemax="100">
+      <div id="eval-white"></div>
+      <span id="eval-score"></span>
+    </div>
+    <div id="board" role="group" aria-label="Chessboard">
+      <div id="squares"></div>
+      <div id="pieces" aria-hidden="true"></div>
+    </div>
+    </div>
+    <section id="history" aria-labelledby="history-title">
+      <h2 id="history-title">Move history</h2>
+      <div id="history-scroll" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">#</th><th scope="col">White</th><th scope="col">Black</th></tr></thead>
+          <tbody id="moves"></tbody>
+        </table>
+      </div>
+      <div id="nav">
+        <button id="back" type="button" aria-label="Previous move">&lt;</button>
+        <button id="forward" type="button" aria-label="Next move">&gt;</button>
+      </div>
+    </section>
+    </div>
+    <p id="status" role="status">Drag a piece, or click it and then click a square.</p>
+    <div id="actions">
+      <button id="analyse" type="button" aria-pressed="false">Analysis</button>
+      <button id="review" type="button">Game review</button>
+      <button id="reset" type="button">Reset board</button>
+    </div>
+    <section id="analysis" aria-label="Analysis" hidden></section>
+    <section id="report" aria-label="Game review" aria-live="polite" hidden>
+      <p id="verdict"></p>
+      <table>
+        <thead><tr><th scope="col">Moves</th><th scope="col">White</th><th scope="col">Black</th></tr></thead>
+        <tbody id="tally"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="notation.js"></script>
+  <script src="analysis.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
